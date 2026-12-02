@@ -131,6 +131,16 @@
     color: #888;
 }
 
+.registrar-disenio-container .upload-notice {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e8c98a;
+    border-radius: 6px;
+    background: #fff8e8;
+    color: #704f12;
+    font-size: 0.85rem;
+}
+
 .registrar-disenio-container .btn-secondary.outline {
     background: white;
     border: 1px solid #dcdcdc;

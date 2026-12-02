@@ -11,7 +11,7 @@ interface RouteMeta {
 }
 
 const routeMeta: Record<string, RouteMeta> = {
-  "/": { seccion: "Inicio", titulo: "Dashboard" },
+  "/": { seccion: "Inicio", titulo: "Inicio" },
   "/calendario": { seccion: "Consulta sin edición", titulo: "Consultar calendario" },
   "/cronograma": { seccion: "Línea de tiempo · Consulta sin edición", titulo: "Consultar cronograma" },
   "/pedidos": { seccion: "Seguimiento administrativo", titulo: "Gestionar pedidos" },

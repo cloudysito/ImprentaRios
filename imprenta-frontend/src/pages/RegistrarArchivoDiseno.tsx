@@ -199,6 +199,10 @@ const RegistrarDisenio: React.FC = () => {
                 Seleccionar archivo
               </button>
             </div>
+            <p className="upload-notice" role="note">
+              Importante: el archivo no se sube al servidor. Solo se guardan su
+              nombre y los datos del diseño; conserva el archivo original en tu equipo.
+            </p>
             <div className="uploaded-file">
               <div className="file-icon-box pdf">{extension ? extension.slice(1).toUpperCase() : "—"}</div>
               <div className="file-info">

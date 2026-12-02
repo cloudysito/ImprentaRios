@@ -14,6 +14,7 @@ import GestionarStockPage from "../pages/GestionarStockPage";
 import GestionarMantenimientoPage from "../pages/GestionarMantenimientoPage";
 import GestionarEmpleadosPage from "../pages/GestionarEmpleadosPage";
 import GestionarClientesPage from "../pages/GestionarClientesPage";
+import RutaPorRol from "../components/RutaPorRol";
 import "../styles/404-error.tiki.css";
 
 export function AppRoutes() {
@@ -23,20 +24,30 @@ export function AppRoutes() {
 
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/calendario" replace />} />
-        <Route path="/calendario" element={<ConsultarCalendario />} />
-        <Route path="/calendario/generar" element={<CalendarioPage />} />
-        <Route path="/cronograma" element={<ConsultarCronograma />} />
-        <Route path="/cronograma/generar" element={<GenerarCronogramaPage />} />
-        <Route path="/pedidos" element={<GestionarPedidosPage />} />
-        <Route path="/pedidos/nuevo" element={<CapturarPedido key="nuevo" />} />
-        <Route path="/archivos-de-diseno" element={<GestionarArchivosDisenoPage />} />
-        <Route path="/archivos-de-diseno/registrar" element={<RegistrarDisenio />} />
+        <Route element={<RutaPorRol roles={["DUENO", "SECRETARIA", "DISENADOR", "MANUFACTURA"]} />}>
+          <Route path="/calendario" element={<ConsultarCalendario />} />
+          <Route path="/cronograma" element={<ConsultarCronograma />} />
+          <Route path="/archivos-de-diseno" element={<GestionarArchivosDisenoPage />} />
+        </Route>
+        <Route element={<RutaPorRol roles={["DUENO"]} />}>
+          <Route path="/calendario/generar" element={<CalendarioPage />} />
+          <Route path="/cronograma/generar" element={<GenerarCronogramaPage />} />
+          <Route path="/mantenimiento" element={<GestionarMantenimientoPage />} />
+          <Route path="/empleados" element={<GestionarEmpleadosPage />} />
+        </Route>
+        <Route element={<RutaPorRol roles={["DUENO", "SECRETARIA"]} />}>
+          <Route path="/pedidos" element={<GestionarPedidosPage />} />
+          <Route path="/pedidos/nuevo" element={<CapturarPedido key="nuevo" />} />
           <Route path="/pedidos/:id/editar" element={<CapturarPedido key="editar" />} />
-        <Route path="/taller" element={<VerificarProgresoPage />} />
-        <Route path="/inventario" element={<GestionarStockPage />} />
-        <Route path="/mantenimiento" element={<GestionarMantenimientoPage />} />
-        <Route path="/empleados" element={<GestionarEmpleadosPage />} />
-        <Route path="/clientes" element={<GestionarClientesPage />} />
+          <Route path="/clientes" element={<GestionarClientesPage />} />
+        </Route>
+        <Route element={<RutaPorRol roles={["DUENO", "DISENADOR"]} />}>
+          <Route path="/archivos-de-diseno/registrar" element={<RegistrarDisenio />} />
+        </Route>
+        <Route element={<RutaPorRol roles={["DUENO", "MANUFACTURA"]} />}>
+          <Route path="/taller" element={<VerificarProgresoPage />} />
+          <Route path="/inventario" element={<GestionarStockPage />} />
+        </Route>
 
         <Route
           path="*"
