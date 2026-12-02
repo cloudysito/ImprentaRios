@@ -21,6 +21,7 @@ import imprenta.sistema.imprentabackend.pedidos.repository.ClienteRepository;
 import imprenta.sistema.imprentabackend.pedidos.repository.PedidoRepository;
 import imprenta.sistema.imprentabackend.pedidos.repository.TipoProductoRepository;
 import imprenta.sistema.imprentabackend.pedidos.service.IPedidoService;
+import imprenta.sistema.imprentabackend.pedidos.service.IFolioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import imprenta.sistema.imprentabackend.usuarios.repository.EmpleadoRepository;
@@ -29,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.ArrayList;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 
@@ -43,6 +43,7 @@ public class PedidoService implements IPedidoService {
     private final ActividadRepository actividadRepository;
     private final ArchivoDisenioRepository archivoDisenioRepository;
     private final EmpleadoRepository empleadoRepository;
+    private final IFolioService folioService;
 
     @Override
     public PedidoResponseDTO capturarPedido(PedidoRequestDTO dto, String empleadoId) {
@@ -50,7 +51,7 @@ public class PedidoService implements IPedidoService {
         // TODO: verificar existencias de insumo cuando la imprenta defina la respuesta.
 
         Pedido pedido = PedidoMapper.toEntity(dto);
-        pedido.setFolio(generarFolio());
+        pedido.setFolio(folioService.generarFolio());
         pedido.setFechaRegistro(LocalDateTime.now());
         pedido.setEstado(EstadoPedido.REGISTRADO);
         pedido.setEmpleadoId(empleadoId);
@@ -94,15 +95,6 @@ public class PedidoService implements IPedidoService {
                 throw new NegocioException(CodigoError.ARCHIVO_DE_DISENIO_NO_ENCONTRADO);
             }
         }
-    }
-
-    private String generarFolio() {
-        String prefijo = "PED-" + LocalDate.now().getYear() + "-";
-        long consecutivo = pedidoRepository.count() + 1;
-        while (pedidoRepository.findByFolio(prefijo + String.format("%04d", consecutivo)).isPresent()) {
-            consecutivo++;
-        }
-        return prefijo + String.format("%04d", consecutivo);
     }
 
     @Override

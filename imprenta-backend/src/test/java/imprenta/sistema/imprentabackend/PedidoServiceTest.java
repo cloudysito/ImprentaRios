@@ -10,6 +10,7 @@ import imprenta.sistema.imprentabackend.pedidos.repository.TipoProductoRepositor
 import imprenta.sistema.imprentabackend.pedidos.service.impl.PedidoService;
 import imprenta.sistema.imprentabackend.usuarios.model.Empleado;
 import imprenta.sistema.imprentabackend.usuarios.repository.EmpleadoRepository;
+import imprenta.sistema.imprentabackend.pedidos.service.IFolioService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,6 +45,9 @@ class PedidoServiceTest {
     @Mock
     private EmpleadoRepository empleadoRepository;
 
+    @Mock
+    private IFolioService folioService;
+
     @InjectMocks
     private PedidoService pedidoService;
 
@@ -77,17 +81,11 @@ class PedidoServiceTest {
     }
 
     @Test
-    void capturarPedido_SaltaFolioExistenteTrasEliminarOtroPedido() {
-        String prefijo = "PED-" + LocalDate.now().getYear() + "-";
+    void capturarPedido_UsaFolioGeneradoPorServicio() {
+        String folio = "PED-" + LocalDate.now().getYear() + "-0003";
+        when(folioService.generarFolio()).thenReturn(folio);
 
         when(clienteRepository.existsById("cliente-1")).thenReturn(true);
-        when(pedidoRepository.count()).thenReturn(1L);
-
-        when(pedidoRepository.findByFolio(prefijo + "0002"))
-                .thenReturn(Optional.of(new Pedido()));
-
-        when(pedidoRepository.findByFolio(prefijo + "0003"))
-                .thenReturn(Optional.empty());
 
         when(pedidoRepository.save(any(Pedido.class)))
                 .thenAnswer(invocacion -> invocacion.getArgument(0));
@@ -104,7 +102,7 @@ class PedidoServiceTest {
 
         var respuesta = pedidoService.capturarPedido(dto, "empleado-1");
 
-        assertEquals(prefijo + "0003", respuesta.folio());
+        assertEquals(folio , respuesta.folio());
         ArgumentCaptor<Pedido> pedidoCaptor = ArgumentCaptor.forClass(Pedido.class);
         verify(pedidoRepository).save(pedidoCaptor.capture());
         Pedido guardado = pedidoCaptor.getValue();
