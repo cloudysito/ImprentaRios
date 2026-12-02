@@ -22,15 +22,18 @@ import imprenta.sistema.imprentabackend.pedidos.repository.PedidoRepository;
 import imprenta.sistema.imprentabackend.pedidos.repository.TipoProductoRepository;
 import imprenta.sistema.imprentabackend.pedidos.service.IPedidoService;
 import imprenta.sistema.imprentabackend.pedidos.service.IFolioService;
+import imprenta.sistema.imprentabackend.usuarios.repository.EmpleadoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import imprenta.sistema.imprentabackend.usuarios.repository.EmpleadoRepository;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.ArrayList;
-import java.time.LocalDateTime;
+import java.util.Set;
 
 
 @Service
@@ -163,6 +166,9 @@ public class PedidoService implements IPedidoService {
         if (nuevoEstado == EstadoPedido.CANCELADO && pedido.getEstado() == EstadoPedido.ENTREGADO) {
             throw new NegocioException(CodigoError.PEDIDO_ENTREGADO_NO_SE_PUEDE_CANCELAR);
         }
+        if (!transicionPermitida(pedido.getEstado(), nuevoEstado)) {
+            throw new NegocioException(CodigoError.TRANSICION_ESTADO_INVALIDA);
+        }
 
         cambiarEstadoYRegistrar(pedido, nuevoEstado, empleadoId);
         return aDetalle(pedidoRepository.save(pedido));
@@ -191,6 +197,26 @@ public class PedidoService implements IPedidoService {
             cambiarEstadoYRegistrar(pedido, EstadoPedido.EN_PRODUCCION, empleadoId);
             pedidoRepository.save(pedido);
         }
+    }
+
+    private static final Set<EstadoPedido> ESTADOS_ABIERTOS = EnumSet.of(
+            EstadoPedido.REGISTRADO,
+            EstadoPedido.PENDIENTE_DE_MATERIAL,
+            EstadoPedido.EN_DISENIO,
+            EstadoPedido.EN_PRODUCCION
+    );
+
+    private boolean transicionPermitida(EstadoPedido actual, EstadoPedido nuevo) {
+        if (actual == nuevo) {
+            return true;
+        }
+        if (ESTADOS_ABIERTOS.contains(actual)) {
+            return nuevo != EstadoPedido.ENTREGADO;
+        }
+        if (actual == EstadoPedido.TERMINADO) {
+            return nuevo == EstadoPedido.ENTREGADO || nuevo == EstadoPedido.CANCELADO;
+        }
+        return false;
     }
 
     private void cambiarEstadoYRegistrar(Pedido pedido, EstadoPedido nuevoEstado, String empleadoId) {

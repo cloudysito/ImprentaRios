@@ -14,6 +14,8 @@ import imprenta.sistema.imprentabackend.pedidos.service.IFolioService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -259,5 +261,67 @@ class PedidoServiceTest {
         );
 
         verify(pedidoRepository, never()).save(any(Pedido.class));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "CANCELADO, REGISTRADO",
+            "CANCELADO, EN_PRODUCCION",
+            "TERMINADO, EN_PRODUCCION",
+            "TERMINADO, REGISTRADO",
+            "ENTREGADO, EN_PRODUCCION",
+            "REGISTRADO, ENTREGADO",
+            "EN_PRODUCCION, ENTREGADO"
+    })
+    void cambiarEstado_transicionInvalida_lanzaExcepcionYNoGuarda(
+            EstadoPedido actual,
+            EstadoPedido nuevo
+    ) {
+        Pedido pedido = new Pedido();
+        pedido.setEstado(actual);
+        when(pedidoRepository.findById("pedido-1")).thenReturn(Optional.of(pedido));
+
+        var ex = assertThrows(
+                imprenta.sistema.imprentabackend.exceptions.NegocioException.class,
+                () -> pedidoService.cambiarEstado("pedido-1", nuevo, "empleado-1")
+        );
+
+        assertEquals(
+                imprenta.sistema.imprentabackend.exceptions.CodigoError.TRANSICION_ESTADO_INVALIDA,
+                ex.getCodigo()
+        );
+        verify(pedidoRepository, never()).save(any(Pedido.class));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "REGISTRADO, EN_DISENIO",
+            "REGISTRADO, EN_PRODUCCION",
+            "REGISTRADO, CANCELADO",
+            "EN_DISENIO, PENDIENTE_DE_MATERIAL",
+            "PENDIENTE_DE_MATERIAL, EN_PRODUCCION",
+            "EN_PRODUCCION, TERMINADO",
+            "TERMINADO, ENTREGADO",
+            "TERMINADO, CANCELADO"
+    })
+    void cambiarEstado_transicionValida_actualizaElEstado(
+            EstadoPedido actual,
+            EstadoPedido nuevo
+    ) {
+        Pedido pedido = new Pedido();
+        pedido.setId("pedido-1");
+        pedido.setEstado(actual);
+
+        when(pedidoRepository.findById("pedido-1")).thenReturn(Optional.of(pedido));
+        when(pedidoRepository.save(pedido)).thenReturn(pedido);
+        when(empleadoRepository.findById("empleado-1"))
+                .thenReturn(Optional.of(new Empleado("empleado-1", "Ana", "ana", null, null, true)));
+        when(tipoProductoRepository.findAllById(List.of())).thenReturn(List.of());
+        when(actividadRepository.findByPedidoId("pedido-1")).thenReturn(List.of());
+
+        var actualizado = pedidoService.cambiarEstado("pedido-1", nuevo, "empleado-1");
+
+        assertEquals(nuevo, actualizado.estado());
+        verify(pedidoRepository).save(pedido);
     }
 }
