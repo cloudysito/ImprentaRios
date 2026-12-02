@@ -2,7 +2,7 @@ package imprenta.sistema.imprentabackend.calendarizacion.controller;
 
 import imprenta.sistema.imprentabackend.auth.UsuarioActual;
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadRequestDTO;
-import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadResponeDTO;
+import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadResponseDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.AsignacionDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.ReporteAvanceDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.service.IActividadService;
@@ -23,12 +23,12 @@ public class ActividadController {
     private final IActividadService actividadService;
 
     @PostMapping
-    public ResponseEntity<ActividadResponeDTO> agregar(@Valid @RequestBody ActividadRequestDTO dto) {
+    public ResponseEntity<ActividadResponseDTO> agregar(@Valid @RequestBody ActividadRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(actividadService.agregarActividad(dto));
     }
 
     @PutMapping({ "/{id}"})
-    public ResponseEntity<ActividadResponeDTO> actualizar(@Valid @RequestBody ActividadRequestDTO dto, @PathVariable String id) {
+    public ResponseEntity<ActividadResponseDTO> actualizar(@Valid @RequestBody ActividadRequestDTO dto, @PathVariable String id) {
         return ResponseEntity.status(HttpStatus.OK).body(actividadService.actualizarActividad(id,dto));
     }
 
@@ -44,7 +44,7 @@ public class ActividadController {
     }
 
     @GetMapping({ "/{id}"})
-    public ResponseEntity<ActividadResponeDTO> buscarActividad(@PathVariable String id) {
+    public ResponseEntity<ActividadResponseDTO> buscarActividad(@PathVariable String id) {
         return ResponseEntity.status(HttpStatus.OK).body(actividadService.buscarActividad(id));
     }
 
@@ -64,12 +64,12 @@ public class ActividadController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ActividadResponeDTO>> listar(@RequestParam(required = false) String pedidoId) {
+    public ResponseEntity<List<ActividadResponseDTO>> listar(@RequestParam(required = false) String pedidoId) {
         return ResponseEntity.ok(actividadService.listarActividades(pedidoId));
     }
 
     @PostMapping("/cronograma/{pedidoId}")
-    public ResponseEntity<List<ActividadResponeDTO>> generarCronograma(
+    public ResponseEntity<List<ActividadResponseDTO>> generarCronograma(
             @PathVariable String pedidoId,
             @RequestParam String empleadoId) {
         return ResponseEntity.ok(actividadService.generarCronograma(
@@ -80,7 +80,7 @@ public class ActividadController {
     }
 
     @DeleteMapping("/cronograma/{pedidoId}")
-    public ResponseEntity<List<ActividadResponeDTO>> eliminarCronograma(@PathVariable String pedidoId) {
+    public ResponseEntity<List<ActividadResponseDTO>> eliminarCronograma(@PathVariable String pedidoId) {
         actividadService.eliminarCronograma(pedidoId);
         return ResponseEntity.ok(List.of());
     }

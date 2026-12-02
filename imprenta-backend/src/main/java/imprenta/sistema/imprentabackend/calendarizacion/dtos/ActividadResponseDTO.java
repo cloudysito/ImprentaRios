@@ -2,7 +2,7 @@ package imprenta.sistema.imprentabackend.calendarizacion.dtos;
 
 import java.time.LocalDateTime;
 
-public record ActividadResponeDTO(
+public record ActividadResponseDTO(
         String id,
         String nombreActividad,
         String descripcion,

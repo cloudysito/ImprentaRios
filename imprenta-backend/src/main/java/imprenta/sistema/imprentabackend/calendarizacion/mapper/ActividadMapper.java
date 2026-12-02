@@ -1,7 +1,7 @@
 package imprenta.sistema.imprentabackend.calendarizacion.mapper;
 
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadRequestDTO;
-import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadResponeDTO;
+import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadResponseDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.model.Actividad;
 
 public final class ActividadMapper {
@@ -20,8 +20,8 @@ public final class ActividadMapper {
         actividad.setPedidoId(dto.pedidoId());
         actividad.setEmpleadoId(dto.empleadoId());
     }
-    public static ActividadResponeDTO toResponse(Actividad actividad){
-        return new ActividadResponeDTO(
+    public static ActividadResponseDTO toResponse(Actividad actividad){
+        return new ActividadResponseDTO(
                 actividad.getId(),
                 actividad.getNombreActividad(),
                 actividad.getDescripcion(),

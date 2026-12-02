@@ -1,7 +1,7 @@
 package imprenta.sistema.imprentabackend.calendarizacion.service.impl;
 
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadRequestDTO;
-import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadResponeDTO;
+import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadResponseDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.AsignacionDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.ReporteAvanceDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.mapper.ActividadMapper;
@@ -36,7 +36,7 @@ public class ActividadService implements IActividadService {
     private final EmpleadoRepository empleadoRepository;
 
     @Override
-    public ActividadResponeDTO agregarActividad(ActividadRequestDTO dto) {
+    public ActividadResponseDTO agregarActividad(ActividadRequestDTO dto) {
         pedidoService.alGenerarCronograma(dto.pedidoId(), UsuarioActual.empleadoId());
         Actividad guardado = actividadRepository.save(ActividadMapper.toEntity(dto));
         return  ActividadMapper.toResponse(guardado);
@@ -48,7 +48,7 @@ public class ActividadService implements IActividadService {
     }
 
     @Override
-    public ActividadResponeDTO actualizarActividad(String id, ActividadRequestDTO dto) {
+    public ActividadResponseDTO actualizarActividad(String id, ActividadRequestDTO dto) {
         Actividad actividad = obtenerActividad(id);
         ActividadMapper.actualizarEntidad(actividad, dto);
         return ActividadMapper.toResponse(actividadRepository.save(actividad));
@@ -56,7 +56,7 @@ public class ActividadService implements IActividadService {
 
     @Override
     @Transactional
-    public List<ActividadResponeDTO> generarCronograma(
+    public List<ActividadResponseDTO> generarCronograma(
             String pedidoId,
             String empleadoId,
             String solicitanteId
@@ -88,7 +88,7 @@ public class ActividadService implements IActividadService {
 
     @Override
     @Transactional
-    public List<ActividadResponeDTO> eliminarCronograma(String pedidoId) {
+    public List<ActividadResponseDTO> eliminarCronograma(String pedidoId) {
         pedidoService.obtenerDetalle(pedidoId);
         actividadRepository.deleteByPedidoId(pedidoId);
         return List.of();
@@ -121,19 +121,19 @@ public class ActividadService implements IActividadService {
     }
 
     @Override
-    public ActividadResponeDTO buscarActividad(String id) {
+    public ActividadResponseDTO buscarActividad(String id) {
         return ActividadMapper.toResponse(obtenerActividad(id));
     }
 
     @Override
-    public List<ActividadResponeDTO> listarActividades(String pedidoId) {
+    public List<ActividadResponseDTO> listarActividades(String pedidoId) {
         Map<String, String> nombres = new HashMap<>();
         empleadoRepository.findAll().forEach(e -> nombres.put(e.getId(), e.getNombre()));
 
         return actividadRepository.findAll().stream()
                 .filter(a -> pedidoId == null || pedidoId.isBlank() || pedidoId.equals(a.getPedidoId()))
                 .sorted(Comparator.comparing(Actividad::getFechaHoraInicio))
-                .map(a -> new ActividadResponeDTO(
+                .map(a -> new ActividadResponseDTO(
                         a.getId(), a.getNombreActividad(), a.getDescripcion(),
                         a.getFechaHoraInicio(), a.getFechaHoraFin(),
                         a.getPedidoId(), a.getEmpleadoId(),
