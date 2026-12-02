@@ -1,5 +1,5 @@
 .idea/
 node_modules/
 .env
-.env.*
-!.env.example
+imprenta-backend/.env.example
+!imprenta-backend/.env.example
