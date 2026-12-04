@@ -124,6 +124,12 @@ export function useArchivosDisenio() {
     await cargar();
   };
 
+  const subirContenido = async (id: string, archivo: File) => {
+    const actualizado = await archivoDisenioService.subirContenido(id, archivo);
+    await cargar();
+    return actualizado;
+  };
+
   return {
     archivos,
     grupos,
@@ -139,6 +145,7 @@ export function useArchivosDisenio() {
     crear,
     actualizar,
     eliminar,
+    subirContenido,
     recargar: cargar,
   };
 }

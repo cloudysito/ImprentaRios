@@ -20,6 +20,8 @@ public class Actividad {
     private LocalDateTime fechaHoraFin;
     private String pedidoId;
     private String empleadoId;
+    // Solo en mantenimientos: la máquina que se va a revisar (pedidoId queda en null)
+    private String maquinaId;
 
     private Integer piezasTerminadas;
     private Integer merma;

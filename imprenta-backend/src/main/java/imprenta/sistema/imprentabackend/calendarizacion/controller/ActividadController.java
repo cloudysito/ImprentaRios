@@ -4,6 +4,8 @@ import imprenta.sistema.imprentabackend.auth.UsuarioActual;
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadRequestDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.ActividadResponseDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.AsignacionDTO;
+import imprenta.sistema.imprentabackend.calendarizacion.dtos.GenerarCronogramaRequestDTO;
+import imprenta.sistema.imprentabackend.calendarizacion.dtos.MantenimientoActividadRequestDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.dtos.ReporteAvanceDTO;
 import imprenta.sistema.imprentabackend.calendarizacion.service.IActividadService;
 import jakarta.validation.Valid;
@@ -68,15 +70,28 @@ public class ActividadController {
         return ResponseEntity.ok(actividadService.listarActividades(pedidoId));
     }
 
+    // empleadoId es el responsable por defecto. En el cuerpo se puede mandar un empleado distinto por etapa
     @PostMapping("/cronograma/{pedidoId}")
     public ResponseEntity<List<ActividadResponseDTO>> generarCronograma(
             @PathVariable String pedidoId,
-            @RequestParam String empleadoId) {
+            @RequestParam(required = false) String empleadoId,
+            @RequestBody(required = false) GenerarCronogramaRequestDTO dto) {
+        String responsable = dto != null && dto.empleadoId() != null && !dto.empleadoId().isBlank()
+                ? dto.empleadoId()
+                : empleadoId;
         return ResponseEntity.ok(actividadService.generarCronograma(
                 pedidoId,
-                empleadoId,
+                responsable,
+                dto == null ? null : dto.empleadosPorEtapa(),
                 UsuarioActual.empleadoId()
         ));
+    }
+
+    // Generar cronograma: asignar el mantenimiento de una máquina a un empleado
+    @PostMapping("/mantenimiento")
+    public ResponseEntity<ActividadResponseDTO> asignarMantenimiento(
+            @Valid @RequestBody MantenimientoActividadRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(actividadService.asignarMantenimiento(dto));
     }
 
     @DeleteMapping("/cronograma/{pedidoId}")

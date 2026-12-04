@@ -10,5 +10,9 @@ public record ActividadResponseDTO(
         LocalDateTime fechaHoraFin,
         String pedidoId,
         String empleadoId,
-        String empleadoNombre
+        String empleadoNombre,
+        // Solo en mantenimientos
+        String maquinaId,
+        // Ya tiene piezas reportadas o se terminó. Al regenerar el cronograma no se toca
+        boolean conAvance
 ) {}

@@ -22,4 +22,10 @@ public interface IPedidoService {
     void alGenerarCronograma(String id, String empleadoId);
     void iniciarProduccion(String id, String empleadoId);
 
+    // Revisa los pedidos que esperaban material y aparta lo que ya alcance
+    List<String> liberarPedidosPendientes(String empleadoId);
+
+    // Generar calendario: mueve la fecha de entrega acordada
+    PedidoDetalleDTO reprogramarEntrega(String id, java.time.LocalDateTime nuevaFecha, String empleadoId);
+
 }

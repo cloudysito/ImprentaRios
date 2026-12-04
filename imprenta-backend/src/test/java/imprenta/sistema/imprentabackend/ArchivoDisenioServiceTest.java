@@ -30,6 +30,7 @@ class ArchivoDisenioServiceTest {
 
     @Mock private ArchivoDisenioRepository archivoDisenioRepository;
     @Mock private PedidoRepository pedidoRepository;
+    @Mock private imprenta.sistema.imprentabackend.pedidos.service.IAlmacenArchivos almacenArchivos;
 
     @InjectMocks private ArchivoDisenioService archivoDisenioService;
 

@@ -1,5 +1,6 @@
 import AsignacionCard from "../components/taller/AsignacionCard";
 import TrabajoEnCurso from "../components/taller/TrabajoEnCurso";
+import MantenimientoEnCurso from "../components/taller/MantenimientoEnCurso";
 import ReporteAvanceForm from "../components/taller/ReporteAvanceForm";
 import { useTaller } from "../hooks/useTaller";
 import { horaMinutos } from "../utils/fechas";
@@ -43,7 +44,13 @@ const VerificarProgresoPage = () => {
       </section>
 
       <section className="taller__detalle">
-        {sel ? (
+        {sel?.esMantenimiento ? (
+          <MantenimientoEnCurso
+            key={sel.actividadId}
+            asignacion={sel}
+            onTerminar={() => taller.terminar(sel.actividadId)}
+          />
+        ) : sel ? (
           <>
             <TrabajoEnCurso asignacion={sel} />
             <ReporteAvanceForm

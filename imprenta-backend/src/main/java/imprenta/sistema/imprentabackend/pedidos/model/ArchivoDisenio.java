@@ -7,6 +7,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
@@ -26,4 +27,9 @@ public class ArchivoDisenio {
     private String prensa;
     private Integer version;
     private String grupoId;
+    // Contenido real del archivo en GridFS. Null si solo se registraron los datos técnicos
+    private String contenidoId;
+    private Long tamanoBytes;
+    private String tipoContenido;
+    private LocalDateTime fechaCarga;
 }

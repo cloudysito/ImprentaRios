@@ -3,8 +3,10 @@ import { pedidosService } from "./pedidosService";
 import type { PedidoDetalle, PedidoResumen } from "../types/pedido";
 import type {
     Actividad,
+    AsignacionCronograma,
     CronogramaDetalle,
     CronogramaResumen,
+    MantenimientoRequest,
 } from "../types/cronograma";
 
 const listarActividades = async (pedidoId?: string) => {
@@ -27,7 +29,7 @@ export const cronogramaService = {
             pedidosService.listar(),
             listarActividades(),
         ]);
-        const conCronograma = new Set(actividades.map((a) => a.pedidoId));
+        const conCronograma = new Set(actividades.map((a) => a.pedidoId).filter(Boolean));
         return pedidos.map((p) => ({
             ...p,
             estadoCronograma: conCronograma.has(p.id) ? "GENERADO" : "SIN_GENERAR",
@@ -42,15 +44,34 @@ export const cronogramaService = {
         return armarDetalle(pedido, actividades);
     },
 
-    // Borra lo anterior (si es que había algo) y crea una actividad por etapa
-    generar: async (id: string, empleadoId: string): Promise<CronogramaDetalle> => {
-        const idEmpleado = empleadoId.trim();
+    // Crea una actividad por etapa. Si ya había cronograma, el backend conserva las etapas con avance
+    generar: async (id: string, asignacion: AsignacionCronograma): Promise<CronogramaDetalle> => {
+        const idEmpleado = asignacion.empleadoId.trim();
         if (!idEmpleado) throw new Error("Falta el empleado");
-        const { data: creadas } = await api.post<Actividad[]>(
-            `/actividad/cronograma/${id}?empleadoId=${encodeURIComponent(idEmpleado)}`,
+        const empleadosPorEtapa = Object.fromEntries(
+            Object.entries(asignacion.empleadosPorEtapa).filter(([, empleado]) => Boolean(empleado)),
         );
+        const { data: creadas } = await api.post<Actividad[]>(`/actividad/cronograma/${id}`, {
+            empleadoId: idEmpleado,
+            empleadosPorEtapa,
+        });
         const pedido = await pedidosService.obtener(id);
         return armarDetalle(pedido, creadas);
+    },
+
+    // Mantenimientos asignados a empleados (no pertenecen a ningún pedido)
+    listarMantenimientos: async (): Promise<Actividad[]> => {
+        const actividades = await listarActividades();
+        return actividades.filter((a) => !a.pedidoId && a.maquinaId);
+    },
+
+    asignarMantenimiento: async (dto: MantenimientoRequest): Promise<Actividad> => {
+        const { data } = await api.post<Actividad>("/actividad/mantenimiento", dto);
+        return data;
+    },
+
+    quitarActividad: async (actividadId: string): Promise<void> => {
+        await api.delete(`/actividad/${actividadId}`);
     },
 
     // Borra todas las actividades del pedido

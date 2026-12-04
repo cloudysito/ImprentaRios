@@ -35,8 +35,7 @@ public class MaterialInicialConfig {
                 new MaterialInicial("Cartulina sulfatada", 300, "Cartulina sulfatada 300 g", "hojas", 3000, 1000),
                 new MaterialInicial("Opalina", 225, "Cartulina opalina 225 g", "hojas", 400, 500),
                 new MaterialInicial("Papel adhesivo", 80, "Papel adhesivo 80 g", "hojas", 1200, 1000),
-                new MaterialInicial("Kraft", 120, "Papel kraft 120 g", "hojas", 2500, 800),
-                new MaterialInicial("Lona front", 440, "Lona front 13 oz", "m²", 150, 50)
+                new MaterialInicial("Kraft", 120, "Papel kraft 120 g", "hojas", 2500, 800)
         );
     }
 

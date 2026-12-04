@@ -12,7 +12,7 @@ import {
     TINTAS,
     productoVacio,
 } from "../types/captura";
-import type {Cliente, ProductoForm} from "../types/captura";
+import type { Cliente, FaltanteMaterial, ProductoForm } from "../types/captura";
 
 const etiqueta = (v: string) =>
     v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, " ");
@@ -65,6 +65,8 @@ const CapturarPedido = () => {
     const [enviando, setEnviando] = useState(false);
     const [error, setError] = useState("");
     const [folio, setFolio] = useState("");
+    // Material que no alcanzó. El pedido se guarda igual, pero queda esperando material
+    const [faltantes, setFaltantes] = useState<FaltanteMaterial[]>([]);
 
     // Datos necesarios para editar un pedido.
     const [clienteId, setClienteId] = useState("");
@@ -282,11 +284,18 @@ const CapturarPedido = () => {
             if (id) {
                 await capturaService.actualizarCliente(clienteId, cliente);
 
-                await capturaService.actualizarPedido(id, {
+                const actualizado = await capturaService.actualizarPedido(id, {
                     ...datosPedido,
                     clienteId,
                     ...conservar,
                 });
+
+                // Con los cambios ya no alcanza el material: se avisa antes de salir
+                if (actualizado.faltantesMaterial && actualizado.faltantesMaterial.length > 0) {
+                    setFaltantes(actualizado.faltantesMaterial);
+                    setFolio(actualizado.folio || folioEdicion);
+                    return;
+                }
 
                 navigate("/pedidos");
                 return;
@@ -315,6 +324,7 @@ const CapturarPedido = () => {
                 clienteId: idCliente,
             });
 
+            setFaltantes(pedido.faltantesMaterial ?? []);
             setFolio(pedido.folio);
         } catch (err) {
             setError(
@@ -846,14 +856,34 @@ const CapturarPedido = () => {
                             {folio || folioEdicion || "Se asigna al registrar"}
                         </h2>
 
-                        <span className={folio ? "badge" : "badge draft"}>
+                        <span className={folio ? (faltantes.length > 0 ? "badge badge--pendiente" : "badge") : "badge draft"}>
                             {folio
-                                ? "Pedido registrado"
+                                ? faltantes.length > 0
+                                    ? "Pendiente de material"
+                                    : "Pedido registrado"
                                 : editando
                                     ? "Editando pedido"
                                     : "Sin registrar"}
                         </span>
                     </div>
+
+                    {folio && faltantes.length > 0 && (
+                        <div className="aviso-material" role="alert">
+                            <strong>No hay material suficiente</strong>
+                            <p>
+                                El pedido se guardó como “Pendiente de material”. Pasará a Registrado
+                                en cuanto se registre la entrada de lo que falta en Inventario.
+                            </p>
+                            <ul>
+                                {faltantes.map((f) => (
+                                    <li key={f.insumoId}>
+                                        {f.insumo}: faltan {f.faltante.toLocaleString("es-MX")} {f.unidad ?? ""}
+                                        {" "}(hay {f.disponible.toLocaleString("es-MX")}, se necesitan {f.requerido.toLocaleString("es-MX")})
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
 
                     {errorCatalogos && (
                         <p className="error-text">{errorCatalogos}</p>

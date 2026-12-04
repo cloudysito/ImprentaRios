@@ -24,6 +24,7 @@ export function useCalendario() {
     const hoy = useMemo(() => hoyInicio(), []);
     const [vista, setVista] = useState<VistaCalendarioGenerar>("SEMANA");
     const [ancla, setAncla] = useState<Date>(hoy);
+    const [version, setVersion] = useState(0);
 
     useEffect(() => {
         let cancelado = false;
@@ -41,7 +42,10 @@ export function useCalendario() {
         return () => {
             cancelado = true;
         };
-    }, []);
+    }, [version]);
+
+    // Para volver a pedir las actividades después de programar o mover entregas
+    const recargar = () => setVersion((v) => v + 1);
 
     // Semana de lunes a sábado (igual que en consultar) o un solo día
     const dias = useMemo(
@@ -84,5 +88,6 @@ export function useCalendario() {
         setVista,
         etiquetaPeriodo: etiquetaRango(dias),
         navegar,
+        recargar,
     };
 }

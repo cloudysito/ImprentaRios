@@ -18,6 +18,9 @@ export interface Asignacion {
   observaciones: string | null;
   ultimoReporte: string | null;
   terminada: boolean;
+  // Mantenimiento de una máquina asignado desde Generar cronograma. No tiene pedido ni piezas
+  esMantenimiento?: boolean;
+  maquinaNombre?: string | null;
 }
 
 export interface ReporteAvance {

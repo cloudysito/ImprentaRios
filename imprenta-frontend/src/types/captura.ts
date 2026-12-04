@@ -60,9 +60,22 @@ export interface PedidoRequest {
     archivosDisenioIds?: string[];
 }
 
+// Material que no alcanzó al registrar o editar un pedido
+export interface FaltanteMaterial {
+    insumoId: string;
+    insumo: string;
+    unidad: string | null;
+    requerido: number;
+    disponible: number;
+    faltante: number;
+}
+
 export interface PedidoCreado {
     id: string;
     folio: string;
+    estado?: string;
+    // Si trae algo, el pedido quedó "Pendiente de material"
+    faltantesMaterial?: FaltanteMaterial[];
 }
 
 export interface ArchivoDisenio {

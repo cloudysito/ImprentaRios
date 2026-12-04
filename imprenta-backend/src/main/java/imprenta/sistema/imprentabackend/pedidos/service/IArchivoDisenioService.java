@@ -11,4 +11,10 @@ public interface IArchivoDisenioService {
     ArchivoDisenioResponseDTO buscarArchivoDisenio(String id);
     List<ArchivoDisenioResponseDTO> listarArchivosDisenio();
     void eliminarArchivoDisenio(String id);
+
+    // Sube (o reemplaza) el archivo real del diseño
+    ArchivoDisenioResponseDTO subirContenido(String id, String nombreOriginal, String tipoContenido,
+                                             long tamano, java.io.InputStream datos);
+
+    IAlmacenArchivos.Contenido descargarContenido(String id);
 }

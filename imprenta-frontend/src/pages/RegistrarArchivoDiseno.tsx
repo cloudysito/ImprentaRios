@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/RegistrarArchivoDiseno.css";
-import { registrarArchivoDisenio } from "../services/archivoDisenioService";
+import { archivoDisenioService, registrarArchivoDisenio } from "../services/archivoDisenioService";
 import { hoyISO } from "../utils/fechas";
 import { mensajeDeError } from "../utils/errores";
 
@@ -110,15 +110,21 @@ const RegistrarDisenio: React.FC = () => {
 
     setGuardando(true);
     setMensaje("");
+    let creadoId: string | null = null;
     try {
-      await registrarArchivoDisenio({
+      const creado = await registrarArchivoDisenio({
         ...formulario,
         nombreArchivo: archivo.name,
         version: 1,
       });
-      setMensaje("Diseño registrado correctamente. Ya puedes editarlo o registrar una nueva versión en Archivos de diseño.");
+      creadoId = creado.id;
+      // Después de guardar los datos técnicos se sube el archivo real
+      await archivoDisenioService.subirContenido(creado.id, archivo);
+      setMensaje("Diseño registrado y archivo subido correctamente. Ya puedes vincularlo a un pedido o descargarlo desde Archivos de diseño.");
     } catch (err) {
-      setMensaje(mensajeDeError(err, "No se pudo registrar el diseño."));
+      setMensaje(creadoId
+        ? `Los datos del diseño se guardaron, pero el archivo no se pudo subir (${mensajeDeError(err, "error de conexión")}). Súbelo desde Archivos de diseño.`
+        : mensajeDeError(err, "No se pudo registrar el diseño."));
     } finally {
       setGuardando(false);
     }
@@ -200,8 +206,8 @@ const RegistrarDisenio: React.FC = () => {
               </button>
             </div>
             <p className="upload-notice" role="note">
-              Importante: el archivo no se sube al servidor. Solo se guardan su
-              nombre y los datos del diseño; conserva el archivo original en tu equipo.
+              Al registrar, el archivo se sube al servidor junto con sus datos técnicos
+              y queda disponible para que manufactura lo descargue.
             </p>
             <div className="uploaded-file">
               <div className="file-icon-box pdf">{extension ? extension.slice(1).toUpperCase() : "—"}</div>

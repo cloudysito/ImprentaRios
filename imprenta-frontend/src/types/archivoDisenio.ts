@@ -12,6 +12,10 @@ export interface ArchivoDisenio {
   version: number;
   // Id de la primera versión del diseño; null cuando este registro es la raíz.
   grupoId: string | null;
+  // true cuando el archivo real ya está en el servidor y se puede descargar
+  tieneArchivo?: boolean;
+  tamanoBytes?: number | null;
+  fechaCarga?: string | null;
 }
 
 export interface ArchivoDisenioRequest {

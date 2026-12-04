@@ -4,7 +4,10 @@ export interface ActividadResponse {
     descripcion: string;
     fechaHoraInicio: string;
     fechaHoraFin: string;
-    pedidoId: string;
+    pedidoId: string | null;
     empleadoId: string;
     empleadoNombre: string | null;
+    // Solo en mantenimientos asignados desde Generar cronograma
+    maquinaId?: string | null;
+    conAvance?: boolean;
 }

@@ -539,3 +539,27 @@
 .capturar-pedido-container .archivo-fila select {
     flex: 1;
 }
+/* Aviso cuando el pedido queda esperando material */
+.badge.badge--pendiente {
+  background: #fbe7e3;
+  color: #a63d30;
+}
+
+.aviso-material {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid #e9b8ae;
+  border-radius: 10px;
+  background: #fdf3f1;
+  color: #6e2a20;
+  font-size: 0.9rem;
+}
+
+.aviso-material p {
+  margin: 6px 0 8px;
+}
+
+.aviso-material ul {
+  margin: 0;
+  padding-left: 18px;
+}

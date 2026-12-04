@@ -30,7 +30,10 @@ export function construirEventos(
         id: a.id,
         tipo: tipoDeActividad(a.nombreActividad),
         titulo: a.nombreActividad,
-        referencia: folioCorto(folios.get(a.pedidoId) ?? "Sin folio"),
+        // Los mantenimientos no tienen folio, se muestra la máquina
+        referencia: a.pedidoId
+            ? folioCorto(folios.get(a.pedidoId) ?? "Sin folio")
+            : maquinasSeguras.find((m) => m.id === a.maquinaId)?.nombre ?? "Mantenimiento",
         responsable: a.empleadoNombre,
         inicio: aFecha(a.fechaHoraInicio),
         fin: aFecha(finDeActividad(a)),
@@ -96,6 +99,7 @@ export function construirFilas(
     const maquinasSeguras = Array.isArray(maquinas) ? maquinas : [];
     const porPedido = new Map<string, ActividadResponse[]>();
     for (const a of actividadesSeguras) {
+        if (!a.pedidoId) continue;
         porPedido.set(a.pedidoId, [...(porPedido.get(a.pedidoId) ?? []), a]);
     }
 
@@ -156,5 +160,21 @@ export function construirFilas(
         })
         .sort((a, b) => a.inicio.getTime() - b.inicio.getTime());
 
-    return [...filas, ...paros];
+    // Mantenimientos asignados a un empleado desde Generar cronograma
+    const mantenimientosAsignados = actividadesSeguras
+        .filter((a) => !a.pedidoId)
+        .map<FilaCronograma>((a) => ({
+            id: `act-${a.id}`,
+            pedidoId: null,
+            titulo: maquinasSeguras.find((m) => m.id === a.maquinaId)?.nombre ?? a.nombreActividad,
+            subtitulo: "Mantenimiento",
+            responsable: a.empleadoNombre,
+            estado: "PARO",
+            etiqueta: "Paro",
+            inicio: inicioDeDia(aFecha(a.fechaHoraInicio)),
+            fin: inicioDeDia(aFecha(finDeActividad(a))),
+        }))
+        .sort((a, b) => a.inicio.getTime() - b.inicio.getTime());
+
+    return [...filas, ...mantenimientosAsignados, ...paros];
 }

@@ -38,7 +38,15 @@ public enum CodigoError {
     ARCHIVO_DE_DISENIO_EN_USO(HttpStatus.CONFLICT, "No se puede eliminar el archivo porque está asociado a un pedido"),
     ARCHIVO_DE_DISENIO_REPETIDO(HttpStatus.CONFLICT, "Un archivo de diseño no puede asignarse a más de un producto"),
     TIPO_PRODUCTO_EN_USO(HttpStatus.CONFLICT, "No se puede eliminar el tipo de producto porque está usado en pedidos"),
-    INSUMO_EN_USO(HttpStatus.CONFLICT, "No se puede eliminar el insumo porque está usado en materiales o movimientos");
+    INSUMO_EN_USO(HttpStatus.CONFLICT, "No se puede eliminar el insumo porque está usado en materiales o movimientos"),
+    ACTIVIDAD_SIN_PEDIDO(HttpStatus.CONFLICT, "Los mantenimientos no llevan reporte de piezas, solo se marcan como terminados"),
+    RANGO_DE_FECHAS_INVALIDO(HttpStatus.BAD_REQUEST, "La fecha de fin debe ser posterior a la de inicio"),
+    FECHA_ENTREGA_INVALIDA(HttpStatus.BAD_REQUEST, "La fecha de entrega debe ser futura"),
+    PEDIDO_CERRADO(HttpStatus.CONFLICT, "El pedido ya fue entregado o cancelado"),
+    ARCHIVO_SIN_CONTENIDO(HttpStatus.NOT_FOUND, "Este registro todavía no tiene el archivo cargado"),
+    ARCHIVO_VACIO(HttpStatus.BAD_REQUEST, "El archivo está vacío"),
+    ARCHIVO_FORMATO_NO_PERMITIDO(HttpStatus.BAD_REQUEST, "Formato no permitido. Usa PDF, JPG o CorelDRAW (.cdr)"),
+    ARCHIVO_NO_SE_PUDO_GUARDAR(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo guardar el archivo");
 
     private final HttpStatus status;
     private final String mensaje;

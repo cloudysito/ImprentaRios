@@ -30,6 +30,9 @@ class ImprentaBackendApplicationTests {
     @Mock
     private MovimientoInventarioRepository movimientoRepository;
 
+    @Mock
+    private org.springframework.context.ApplicationEventPublisher eventos;
+
     @InjectMocks
     private InsumoService insumoService;
 
@@ -47,6 +50,8 @@ class ImprentaBackendApplicationTests {
 
         assertEquals(70, insumo.getCantidadDisponible());
         verify(movimientoRepository).save(any());
+        // La entrada avisa para liberar pedidos que esperaban este material
+        verify(eventos).publishEvent(any(imprenta.sistema.imprentabackend.inventario.model.EntradaInventarioEvent.class));
     }
 
     @Test

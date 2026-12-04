@@ -19,6 +19,8 @@ public record PedidoResponseDTO(
         String empleadoId,
         String personaSolicita,
         BigDecimal precioAcordado,
-        List<String> archivosDisenioIds
+        List<String> archivosDisenioIds,
+        // Material que no alcanzó. Si trae algo, el pedido quedó "Pendiente de material"
+        List<FaltanteMaterialDTO> faltantesMaterial
 ) {
 }

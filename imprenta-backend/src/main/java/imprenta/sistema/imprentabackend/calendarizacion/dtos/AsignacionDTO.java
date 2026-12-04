@@ -21,6 +21,9 @@ public record AsignacionDTO(
         String motivoMerma,
         String observaciones,
         LocalDateTime ultimoReporte,
-        boolean terminada
+        boolean terminada,
+        // Mantenimiento de una máquina en lugar de un trabajo de un pedido
+        boolean esMantenimiento,
+        String maquinaNombre
 ) {
 }

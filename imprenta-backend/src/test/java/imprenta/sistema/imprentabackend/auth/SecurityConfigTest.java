@@ -84,6 +84,12 @@ class SecurityConfigTest {
     private static Stream<Object[]> politicasDeAcceso() {
         return Stream.of(
                 new Object[]{HttpMethod.GET, "/api/empleados/1", "DUENO"},
+                new Object[]{HttpMethod.POST, "/api/actividad/mantenimiento", "DUENO"},
+                new Object[]{HttpMethod.GET, "/api/calendario/entregas", "DUENO"},
+                new Object[]{HttpMethod.POST, "/api/calendario/entregas/programar", "DUENO"},
+                new Object[]{HttpMethod.PUT, "/api/calendario/entregas/1", "DUENO"},
+                new Object[]{HttpMethod.POST, "/api/archivo_disenio/1/contenido", "DUENO,DISENADOR"},
+                new Object[]{HttpMethod.GET, "/api/archivo_disenio/1/contenido", "DUENO,SECRETARIA,DISENADOR,MANUFACTURA"},
                 new Object[]{HttpMethod.PATCH, "/api/pedidos/1/estado", "DUENO,MANUFACTURA"},
                 new Object[]{HttpMethod.GET, "/api/pedidos/1", "DUENO,SECRETARIA,DISENADOR,MANUFACTURA"},
                 new Object[]{HttpMethod.POST, "/api/pedidos", "DUENO,SECRETARIA"},

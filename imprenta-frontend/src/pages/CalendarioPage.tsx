@@ -1,5 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCalendario } from "../hooks/useCalendario";
+import { useProgramarEntregas } from "../hooks/useProgramarEntregas";
+import PanelEntregas from "../components/calendario/PanelEntregas";
 import { aFecha } from "../utils/fechas";
 import { diaMesCorto } from "../utils/calendario";
 // @ts-ignore
@@ -22,7 +24,9 @@ const CalendarioPage = () => {
     setVista,
     etiquetaPeriodo,
     navegar,
+    recargar,
   } = useCalendario();
+  const entregas = useProgramarEntregas(recargar);
 
   return (
     <div className="calendario-container">
@@ -133,20 +137,16 @@ const CalendarioPage = () => {
       </div>
 
       <aside className="calendario-sidebar">
-        <div className="cal-sidebar-card">
-          <h3>Panel Operativo</h3>
-          <p className="cal-sidebar-card__texto">
-            Gestión sincronizada de turnos, producción y mantenimiento según los
-            registros del backend.
-          </p>
-        </div>
-        <div className="cal-sidebar-card info">
-          <p className="info-text">
-            <strong>Vista de solo lectura</strong>
-            Cualquier usuario consulta esta pantalla sin alterar los registros
-            del cronograma.
-          </p>
-        </div>
+        <PanelEntregas
+          entregas={entregas.entregas}
+          resumen={entregas.resumen}
+          cargando={entregas.cargando}
+          guardando={entregas.guardando}
+          error={entregas.error}
+          aviso={entregas.aviso}
+          onProgramar={entregas.programar}
+          onReprogramar={entregas.reprogramar}
+        />
       </aside>
     </div>
   );

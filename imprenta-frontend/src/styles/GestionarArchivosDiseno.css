@@ -375,3 +375,14 @@
         display: none;
     }
 }
+
+/* Archivo real: descargar y subir */
+.detalle-archivo__contenido {
+    display: grid;
+    gap: 8px;
+    margin: 4px 0 20px;
+}
+
+.detalle-archivo__contenido label.ui-btn {
+    cursor: pointer;
+}

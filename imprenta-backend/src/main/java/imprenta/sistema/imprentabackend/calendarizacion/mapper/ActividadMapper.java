@@ -29,7 +29,16 @@ public final class ActividadMapper {
                 actividad.getFechaHoraFin(),
                 actividad.getPedidoId(),
                 actividad.getEmpleadoId(),
-                null
+                null,
+                actividad.getMaquinaId(),
+                tieneAvance(actividad)
         );
+    }
+
+    public static boolean tieneAvance(Actividad a) {
+        return Boolean.TRUE.equals(a.getTerminada())
+                || (a.getPiezasTerminadas() != null && a.getPiezasTerminadas() > 0)
+                || (a.getMerma() != null && a.getMerma() > 0)
+                || a.getUltimoReporte() != null;
     }
 }

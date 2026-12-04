@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { rolLabels, type Empleado } from "../../services/authService";
 import { listarEmpleados } from "../../services/empleadoService";
-import type { CronogramaDetalle } from "../../types/cronograma";
+import {
+    ETAPAS_CRONOGRAMA,
+    type AsignacionCronograma,
+    type CronogramaDetalle,
+    type EtapaCronograma,
+} from "../../types/cronograma";
 import { formatFechaCorta, formatFechaLarga, formatNumero } from "../../utils/formato";
 import { mensajeDeError } from "../../utils/errores";
 import Modal from "../ui/Modal";
@@ -17,7 +22,7 @@ interface DetalleCronogramaProps {
     guardando: boolean;
     error: string | null;
     onReintentar: () => void;
-    onGenerar: (empleadoId: string) => Promise<CronogramaDetalle | null>;
+    onGenerar: (asignacion: AsignacionCronograma) => Promise<CronogramaDetalle | null>;
     onEliminar: () => Promise<CronogramaDetalle | null>;
 }
 
@@ -31,6 +36,9 @@ const DetalleCronograma = ({
                                onEliminar,
                            }: DetalleCronogramaProps) => {
     const [empleadoId, setEmpleadoId] = useState("");
+    // Responsable distinto por etapa. Vacío = el responsable general
+    const [porEtapa, setPorEtapa] = useState<Partial<Record<EtapaCronograma, string>>>({});
+    const [verPorEtapa, setVerPorEtapa] = useState(false);
                                const [errorEmpleados, setErrorEmpleados] = useState<string | null>(null);
                                const [confirmacion, setConfirmacion] = useState<"generar" | "eliminar" | null>(null);
                                const [empleadosCargados, setEmpleadosCargados] = useState(false);
@@ -97,7 +105,7 @@ const DetalleCronograma = ({
             return;
         }
         const actualizado = confirmacion === "generar"
-            ? await onGenerar(empleadoId)
+            ? await onGenerar({ empleadoId, empleadosPorEtapa: porEtapa })
             : await onEliminar();
         if (actualizado) setConfirmacion(null);
     };
@@ -138,6 +146,8 @@ const DetalleCronograma = ({
                             {formatFechaCorta(a.fechaHoraInicio) !== formatFechaCorta(a.fechaHoraFin) && (
                                 <> → {formatFechaCorta(a.fechaHoraFin)}</>
                             )}
+                            {a.empleadoNombre && <> · {a.empleadoNombre}</>}
+                            {a.conAvance && <span className="etapa-con-avance">Con avance</span>}
                         </li>
                     ))}
                 </ul>
@@ -162,6 +172,43 @@ const DetalleCronograma = ({
                         ))}
                     </select>
                 </label>
+            )}
+
+            {esDueno && (
+                <button
+                    type="button"
+                    className="detalle-folio__enlace"
+                    onClick={() => setVerPorEtapa((v) => !v)}
+                    aria-expanded={verPorEtapa}
+                >
+                    {verPorEtapa ? "Usar el mismo responsable en todo" : "Asignar un responsable distinto por etapa"}
+                </button>
+            )}
+
+            {esDueno && verPorEtapa && (
+                <div className="cronograma-por-etapa">
+                    {ETAPAS_CRONOGRAMA.map((etapa) => {
+                        const conAvance = detalle.actividades.some((a) => a.nombreActividad === etapa && a.conAvance);
+                        return (
+                            <label key={etapa} className="detalle-folio__campo">
+                                {etapa}
+                                <select
+                                    className="detalle-folio__input"
+                                    value={porEtapa[etapa] ?? ""}
+                                    onChange={(e) => setPorEtapa((prev) => ({ ...prev, [etapa]: e.target.value }))}
+                                    disabled={guardando || conAvance}
+                                >
+                                    <option value="">{conAvance ? "Ya tiene avance, no cambia" : "Igual que el responsable"}</option>
+                                    {empleados.map((e) => (
+                                        <option key={e.id} value={e.id}>
+                                            {e.nombre} · {rolLabels[e.rol]}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        );
+                    })}
+                </div>
             )}
 
             {esDueno && errorEmpleados && (
@@ -213,7 +260,7 @@ const DetalleCronograma = ({
                     <p>
                         {confirmacion === "generar"
                             ? tieneActividades
-                                ? `¿Reemplazar las actividades actuales del folio ${detalle.folio}?`
+                                ? `¿Regenerar el cronograma del folio ${detalle.folio}? Las etapas que ya tienen avance se conservan`
                                 : `¿Generar el cronograma para el folio ${detalle.folio}?`
                             : `¿Eliminar todas las actividades del cronograma del folio ${detalle.folio}?`}
                     </p>

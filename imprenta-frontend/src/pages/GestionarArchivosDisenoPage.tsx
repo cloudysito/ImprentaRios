@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { X } from "lucide-react";
+import { Download, Upload, X } from "lucide-react";
+import { archivoDisenioService } from "../services/archivoDisenioService";
 import Modal from "../components/ui/Modal";
 import ArchivoDisenioModal from "../components/archivosDiseno/ArchivoDisenioModal";
 import { Cargando } from "../components/Cargando";
@@ -44,14 +45,40 @@ const GestionarArchivosDisenoPage = () => {
       ) ?? null)
     : null;
 
-  const guardar = async (dto: ArchivoDisenioRequest) => {
+  const guardar = async (dto: ArchivoDisenioRequest, archivo: File | null) => {
     if (!modal) return;
-    if (modal.modo === "editar") {
-      await lista.actualizar(modal.archivo.id, dto);
-    } else {
-      await lista.crear(dto);
+    const guardado = modal.modo === "editar"
+      ? await lista.actualizar(modal.archivo.id, dto)
+      : await lista.crear(dto);
+    if (archivo) {
+      await lista.subirContenido(guardado.id, archivo);
     }
     setModal(null);
+  };
+
+  const [subiendo, setSubiendo] = useState(false);
+  const [errorArchivo, setErrorArchivo] = useState<string | null>(null);
+
+  const subir = async (id: string, archivo: File | null) => {
+    if (!archivo) return;
+    setSubiendo(true);
+    setErrorArchivo(null);
+    try {
+      await lista.subirContenido(id, archivo);
+    } catch (err) {
+      setErrorArchivo(mensajeDeError(err, "No se pudo subir el archivo"));
+    } finally {
+      setSubiendo(false);
+    }
+  };
+
+  const descargar = async (id: string, nombre: string) => {
+    setErrorArchivo(null);
+    try {
+      await archivoDisenioService.descargarContenido(id, nombre);
+    } catch (err) {
+      setErrorArchivo(mensajeDeError(err, "No se pudo descargar el archivo"));
+    }
   };
 
   const confirmarEliminacion = async () => {
@@ -240,7 +267,44 @@ const GestionarArchivosDisenoPage = () => {
                 <dt>Prensa</dt>
                 <dd>{version.prensa}</dd>
               </div>
+              <div>
+                <dt>Archivo</dt>
+                <dd>
+                  {version.tieneArchivo
+                    ? `Cargado${version.tamanoBytes ? ` · ${(version.tamanoBytes / 1024 / 1024).toFixed(1)} MB` : ""}`
+                    : "Sin cargar"}
+                </dd>
+              </div>
             </dl>
+
+            <div className="detalle-archivo__contenido">
+              {version.tieneArchivo && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--oscuro ui-btn--ancho"
+                  onClick={() => void descargar(version.id, version.nombreArchivo)}
+                >
+                  <Download size={16} /> Descargar archivo
+                </button>
+              )}
+              {puedeEditar && (
+                <label className="ui-btn ui-btn--contorno ui-btn--ancho">
+                  <Upload size={16} />
+                  {subiendo ? "Subiendo…" : version.tieneArchivo ? "Reemplazar archivo" : "Subir archivo"}
+                  <input
+                    type="file"
+                    hidden
+                    accept=".pdf,.jpg,.jpeg,.cdr"
+                    disabled={subiendo}
+                    onChange={(e) => {
+                      void subir(version.id, e.target.files?.[0] ?? null);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              )}
+              {errorArchivo && <p className="ui-error" role="alert">{errorArchivo}</p>}
+            </div>
 
             <span className="ui-eyebrow">Historial de versiones</span>
             <ul className="detalle-archivo__versiones">

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Search } from "lucide-react";
 import type { FiltroCronograma } from "../../types/cronograma";
 import "../../styles/PedidosToolbar.css";
@@ -8,6 +9,8 @@ interface CronogramaToolbarProps {
     filtro: FiltroCronograma;
     onFiltroChange: (filtro: FiltroCronograma) => void;
     conteos: Partial<Record<FiltroCronograma, number>>;
+    // Botón extra a la derecha del buscador
+    accion?: ReactNode;
 }
 
 const FILTROS: { valor: FiltroCronograma; label: string }[] = [
@@ -22,6 +25,7 @@ const CronogramaToolbar = ({
                                filtro,
                                onFiltroChange,
                                conteos,
+                               accion,
                            }: CronogramaToolbarProps) => (
     <div className="pedidos-toolbar">
         <div className="pedidos-toolbar__top">
@@ -34,6 +38,7 @@ const CronogramaToolbar = ({
                     onChange={(e) => onBusquedaChange(e.target.value)}
                 />
             </label>
+            {accion}
         </div>
 
         <div className="pedidos-toolbar__filtros">

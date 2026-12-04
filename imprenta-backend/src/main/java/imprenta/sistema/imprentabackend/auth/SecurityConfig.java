@@ -158,6 +158,17 @@ public class SecurityConfig {
                         .hasAnyRole("DUENO", "MANUFACTURA")
                         .requestMatchers("/api/maquinas", "/api/maquinas/**")
                         .hasRole("DUENO")
+                        // Archivos de diseño: el archivo real lo sube diseño y lo descarga quien lo necesite
+                        .requestMatchers(HttpMethod.POST, "/api/archivo_disenio/*/contenido")
+                        .hasAnyRole("DUENO", "DISENADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/archivo_disenio/*/contenido")
+                        .hasAnyRole("DUENO", "SECRETARIA", "DISENADOR", "MANUFACTURA")
+                        // Generar cronograma: asignar mantenimientos
+                        .requestMatchers(HttpMethod.POST, "/api/actividad/mantenimiento")
+                        .hasRole("DUENO")
+                        // Generar calendario (programar entregas)
+                        .requestMatchers("/api/calendario", "/api/calendario/**")
+                        .hasRole("DUENO")
                         // Cualquier otra ruta requiere login
                         .anyRequest().authenticated()
                 )

@@ -14,7 +14,10 @@ import imprenta.sistema.imprentabackend.inventario.repository.InsumoRepository;
 import imprenta.sistema.imprentabackend.inventario.repository.MaterialRepository;
 import imprenta.sistema.imprentabackend.inventario.repository.MovimientoInventarioRepository;
 import imprenta.sistema.imprentabackend.inventario.service.IInsumoService;
+import imprenta.sistema.imprentabackend.auth.UsuarioActual;
+import imprenta.sistema.imprentabackend.inventario.model.EntradaInventarioEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -31,6 +34,7 @@ public class InsumoService implements IInsumoService {
     private final InsumoRepository insumoRepository;
     private final MovimientoInventarioRepository movimientoRepository;
     private final MaterialRepository materialRepository;
+    private final ApplicationEventPublisher eventos;
 
     @Override
     public InsumoResponseDTO agregarInsumo(InsumoRequestDTO dto) {
@@ -57,8 +61,13 @@ public class InsumoService implements IInsumoService {
     @Override
     public InsumoResponseDTO actualizarInsumo(String idInsumo, InsumoRequestDTO dto) {
         Insumo insumo = obtenerInsumo(idInsumo);
+        int antes = insumo.getCantidadDisponible();
         InsumoMapper.actualizarEntidad(insumo, dto);
-        return InsumoMapper.toResponse(insumoRepository.save(insumo));
+        Insumo guardado = insumoRepository.save(insumo);
+        if (guardado.getCantidadDisponible() > antes) {
+            eventos.publishEvent(new EntradaInventarioEvent(idInsumo, UsuarioActual.empleadoId()));
+        }
+        return InsumoMapper.toResponse(guardado);
     }
 
     @Override
@@ -92,6 +101,11 @@ public class InsumoService implements IInsumoService {
                 null, idInsumo, dto.tipo(), dto.cantidad(), dto.fecha(),
                 dto.motivo().trim(), empleadoId, LocalDateTime.now()));
 
+        if (dto.tipo() == TipoMovimiento.ENTRADA) {
+            // Puede liberar pedidos que esperaban este material. La respuesta ya trae la existencia final
+            eventos.publishEvent(new EntradaInventarioEvent(idInsumo, empleadoId));
+            return InsumoMapper.toResponse(obtenerInsumo(idInsumo));
+        }
         return InsumoMapper.toResponse(guardado);
     }
 

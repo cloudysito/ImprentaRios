@@ -1,3 +1,8 @@
+import { useState } from "react";
+import { Wrench } from "lucide-react";
+import AsignarMantenimientoModal from "../components/cronograma/AsignarMantenimientoModal";
+import type { AsignacionCronograma } from "../types/cronograma";
+import "../styles/UI.css";
 import CronogramaToolbar from "../components/cronograma/CronogramaToolbar";
 import CronogramaTabla from "../components/cronograma/CronogramaTabla";
 import DetalleCronograma from "../components/cronograma/DetalleCronograma";
@@ -9,8 +14,10 @@ const GenerarCronogramaPage = () => {
   const lista = useCronograma();
   const folio = useDetalleCronograma(lista.seleccionadoId);
 
-  const handleGenerar = async (empleadoId: string) => {
-    const actualizado = await folio.generar(empleadoId);
+  const [mantenimientoAbierto, setMantenimientoAbierto] = useState(false);
+
+  const handleGenerar = async (asignacion: AsignacionCronograma) => {
+    const actualizado = await folio.generar(asignacion);
     if (actualizado)
       lista.actualizarEstado(actualizado.id, actualizado.estadoCronograma);
     return actualizado;
@@ -32,6 +39,15 @@ const GenerarCronogramaPage = () => {
           filtro={lista.filtro}
           onFiltroChange={lista.setFiltro}
           conteos={lista.conteos}
+          accion={
+            <button
+              type="button"
+              className="ui-btn ui-btn--contorno"
+              onClick={() => setMantenimientoAbierto(true)}
+            >
+              <Wrench size={16} /> Asignar mantenimiento
+            </button>
+          }
         />
         <CronogramaTabla
           items={lista.itemsVisibles}
@@ -51,6 +67,10 @@ const GenerarCronogramaPage = () => {
         onGenerar={handleGenerar}
         onEliminar={handleEliminar}
       />
+
+      {mantenimientoAbierto && (
+        <AsignarMantenimientoModal onCerrar={() => setMantenimientoAbierto(false)} />
+      )}
     </div>
   );
 };

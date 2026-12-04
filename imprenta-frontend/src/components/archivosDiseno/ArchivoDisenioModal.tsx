@@ -10,7 +10,8 @@ interface ArchivoDisenioModalProps {
   modo: "editar" | "nuevaVersion";
   archivo: ArchivoDisenio;
   onCerrar: () => void;
-  onGuardar: (dto: ArchivoDisenioRequest) => Promise<unknown>;
+  // archivo es el archivo real (opcional). Si viene, se sube después de guardar los datos
+  onGuardar: (dto: ArchivoDisenioRequest, archivo: File | null) => Promise<unknown>;
 }
 
 const FORMATO_VALIDO = /\.(pdf|jpe?g|cdr)$/i;
@@ -38,6 +39,7 @@ const ArchivoDisenioModal = ({
     caras: String(archivo.caras),
     prensa: archivo.prensa,
   });
+  const [archivoNuevo, setArchivoNuevo] = useState<File | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -103,7 +105,7 @@ const ArchivoDisenioModal = ({
         prensa: formulario.prensa,
         version,
         grupoId,
-      });
+      }, archivoNuevo);
       onCerrar();
     } catch (err) {
       setError(
@@ -136,6 +138,20 @@ const ArchivoDisenioModal = ({
             del archivo si cambió.
           </p>
         )}
+
+        <label className="ui-campo">
+          <span>{esNuevaVersion ? "Archivo de la nueva versión" : "Reemplazar el archivo (opcional)"}</span>
+          <input
+            type="file"
+            className="ui-input"
+            accept=".pdf,.jpg,.jpeg,.cdr"
+            onChange={(e) => {
+              const elegido = e.target.files?.[0] ?? null;
+              setArchivoNuevo(elegido);
+              if (elegido) actualizar("nombreArchivo", elegido.name);
+            }}
+          />
+        </label>
 
         <label className="ui-campo">
           <span>Nombre del archivo</span>

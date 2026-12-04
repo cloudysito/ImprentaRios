@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { cronogramaService } from "../services/cronogramaService";
-import type { CronogramaDetalle } from "../types/cronograma";
+import type { AsignacionCronograma, CronogramaDetalle } from "../types/cronograma";
 import { mensajeDeError } from "../utils/errores";
 
 interface Resultado {
@@ -69,8 +69,8 @@ export function useDetalleCronograma(id: string | null) {
         }
     };
 
-    const generar = (empleadoId: string) =>
-        ejecutar((pid) => cronogramaService.generar(pid, empleadoId), "No se pudo generar el cronograma");
+    const generar = (asignacion: AsignacionCronograma) =>
+        ejecutar((pid) => cronogramaService.generar(pid, asignacion), "No se pudo generar el cronograma");
 
     const eliminar = () =>
         ejecutar(cronogramaService.eliminar, "No se pudo eliminar el cronograma");

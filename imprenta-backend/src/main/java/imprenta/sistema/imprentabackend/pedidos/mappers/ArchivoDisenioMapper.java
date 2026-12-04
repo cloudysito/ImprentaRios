@@ -41,7 +41,10 @@ public final class ArchivoDisenioMapper {
                 archivo.getCaras(),
                 archivo.getPrensa(),
                 archivo.getVersion(),
-                archivo.getGrupoId()
+                archivo.getGrupoId(),
+                archivo.getContenidoId() != null,
+                archivo.getTamanoBytes(),
+                archivo.getFechaCarga()
         );
     }
 }

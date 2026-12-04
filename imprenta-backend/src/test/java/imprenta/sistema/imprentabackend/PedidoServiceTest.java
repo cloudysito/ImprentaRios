@@ -50,6 +50,9 @@ class PedidoServiceTest {
     @Mock
     private IFolioService folioService;
 
+    @Mock
+    private imprenta.sistema.imprentabackend.pedidos.service.IExistenciasService existenciasService;
+
     @InjectMocks
     private PedidoService pedidoService;
 

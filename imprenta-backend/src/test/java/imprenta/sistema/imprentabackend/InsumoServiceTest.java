@@ -28,6 +28,9 @@ class InsumoServiceTest {
     @Mock
     private imprenta.sistema.imprentabackend.inventario.repository.MovimientoInventarioRepository movimientoRepository;
 
+    @Mock
+    private org.springframework.context.ApplicationEventPublisher eventos;
+
     @InjectMocks
     private InsumoService insumoService;
 

@@ -69,8 +69,10 @@ export function useConsultarCalendario() {
                 .filter((a) => cubreDia(aFecha(a.fechaHoraInicio), aFecha(a.fechaHoraFin), hoy))
                 .map((a) => ({
                     id: a.actividadId,
-                    titulo: `${a.nombreActividad} ${a.folio}`,
-                    detalle: `${etiquetaHoras(aFecha(a.fechaHoraInicio), aFecha(a.fechaHoraFin))} · ${a.producto} · ${formatNumero(a.piezas)} piezas`,
+                    titulo: a.esMantenimiento ? a.nombreActividad : `${a.nombreActividad} ${a.folio}`,
+                    detalle: a.esMantenimiento
+                        ? `${etiquetaHoras(aFecha(a.fechaHoraInicio), aFecha(a.fechaHoraFin))} · ${a.producto}`
+                        : `${etiquetaHoras(aFecha(a.fechaHoraInicio), aFecha(a.fechaHoraFin))} · ${a.producto} · ${formatNumero(a.piezas)} piezas`,
                     tipo: tipoDeActividad(a.nombreActividad),
                 })),
         [asignaciones, hoy],

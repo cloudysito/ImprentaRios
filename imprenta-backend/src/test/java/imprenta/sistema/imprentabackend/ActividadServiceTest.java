@@ -34,6 +34,12 @@ class ActividadServiceTest {
     @Mock
     private EmpleadoRepository empleadoRepository;
 
+    @Mock
+    private imprenta.sistema.imprentabackend.mantenimiento.repository.MaquinaRepository maquinaRepository;
+
+    @Mock
+    private imprenta.sistema.imprentabackend.calendarizacion.service.ValidadorEmpalmes validadorEmpalmes;
+
     @InjectMocks
     private ActividadService actividadService;
 

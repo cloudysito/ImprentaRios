@@ -22,6 +22,24 @@ interface AsignacionCardProps {
 const AsignacionCard = ({ asignacion: a, seleccionada, onSeleccionar }: AsignacionCardProps) => {
   const avance = porcentajeAvance(a);
 
+  if (a.esMantenimiento) {
+    return (
+      <button
+        type="button"
+        aria-pressed={seleccionada}
+        className={`ui-card taller-card taller-card--mantenimiento ${seleccionada ? "is-selected" : ""} ${a.terminada ? "is-terminada" : ""}`}
+        onClick={onSeleccionar}
+      >
+        <span className="taller-card__fila">
+          <strong>{a.maquinaNombre ?? "Mantenimiento"}</strong>
+          <span>{horario(a)}</span>
+        </span>
+        <span className="taller-card__producto">Mantenimiento · {a.producto}</span>
+        <span className="taller-card__avance">{a.terminada ? "Servicio terminado" : "Por hacer"}</span>
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"

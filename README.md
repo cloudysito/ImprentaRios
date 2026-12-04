@@ -12,8 +12,10 @@ Sistema web para administrar pedidos y apoyar la operación de una imprenta: cli
 ## Funcionalidades
 
 - Gestión de pedidos y clientes, con seguimiento del estado de cada pedido.
-- Registro y consulta de diseños. **El archivo no se sube al servidor**: se guardan su nombre y sus datos técnicos.
-- Calendario de entregas y cronogramas de producción.
+- Registro de diseños con su archivo (PDF, JPG o CorelDRAW, hasta 200 MB) guardado en MongoDB con GridFS, versiones y descarga para el taller.
+- Calendario de entregas con fechas límite, programación y reprogramación de entregas.
+- Cronogramas de producción con responsable por etapa, mantenimientos asignados y validación de empalmes de horario.
+- Revisión de existencias al capturar un pedido. Si no alcanza el material, el pedido queda "Pendiente de material" y se libera solo cuando entra el insumo.
 - Consulta de asignaciones y reporte del avance de trabajos.
 - Control de insumos, materiales y movimientos de inventario.
 - Registro de maquinaria y mantenimiento.
