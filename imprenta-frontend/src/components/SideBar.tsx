@@ -84,8 +84,8 @@ const MENU: Record<Rol, SeccionMenu[]> = {
         {
             titulo: "Administración",
             items: [
-                {to: "/calendario/generar", label: "Programar entregas", icon: CalendarCheck},
-                {to: "/cronograma/generar", label: "Calendario operativo", icon: ListTodo},
+                {to: "/calendario/generar", label: "Generar calendario", icon: CalendarCheck},
+                {to: "/cronograma/generar", label: "Generar cronograma", icon: ListTodo},
                 {to: "/inventario", label: "Inventario", icon: Package},
                 {to: "/mantenimiento", label: "Mantenimiento", icon: Wrench},
                 {to: "/empleados", label: "Empleados", icon: Users},

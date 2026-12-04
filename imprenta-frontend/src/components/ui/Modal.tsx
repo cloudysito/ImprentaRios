@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import "../../styles/Modal.css";
 
@@ -8,7 +9,8 @@ interface ModalProps {
   children: ReactNode;
 }
 
-/** Ventana encima de la página. Se cierra con Escape o dando clic afuera. */
+/** Ventana encima de la página. Se cierra con Escape o dando clic afuera.
+ *  Se dibuja directo en <body> para que ningún panel (sticky, tablas) quede encima del fondo oscuro. */
 const Modal = ({ titulo, onCerrar, children }: ModalProps) => {
   useEffect(() => {
     const alPresionar = (e: KeyboardEvent) => {
@@ -18,7 +20,7 @@ const Modal = ({ titulo, onCerrar, children }: ModalProps) => {
     return () => window.removeEventListener("keydown", alPresionar);
   }, [onCerrar]);
 
-  return (
+  return createPortal(
     <div
       className="ui-modal"
       onMouseDown={(e) => {
@@ -34,7 +36,8 @@ const Modal = ({ titulo, onCerrar, children }: ModalProps) => {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 export default Modal;

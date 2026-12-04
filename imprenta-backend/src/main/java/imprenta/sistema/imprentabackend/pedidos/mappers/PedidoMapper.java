@@ -1,5 +1,6 @@
 package imprenta.sistema.imprentabackend.pedidos.mappers;
 
+import imprenta.sistema.imprentabackend.pedidos.dtos.FaltanteMaterialDTO;
 import imprenta.sistema.imprentabackend.pedidos.dtos.PedidoRequestDTO;
 import imprenta.sistema.imprentabackend.pedidos.dtos.PedidoResponseDTO;
 import imprenta.sistema.imprentabackend.pedidos.model.Pedido;
@@ -36,6 +37,10 @@ public final class PedidoMapper {
     }
 
     public static PedidoResponseDTO toResponse(Pedido pedido) {
+        return toResponse(pedido, List.of());
+    }
+
+    public static PedidoResponseDTO toResponse(Pedido pedido, List<FaltanteMaterialDTO> faltantes) {
         if (pedido == null) {
             return null;
         }
@@ -52,7 +57,8 @@ public final class PedidoMapper {
                 pedido.getEmpleadoId(),
                 pedido.getPersonaSolicita(),
                 pedido.getPrecioAcordado(),
-                archivosDe(pedido)
+                archivosDe(pedido),
+                faltantes == null ? List.of() : faltantes
         );
     }
 

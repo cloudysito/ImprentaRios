@@ -131,7 +131,8 @@ const GestionarStockPage = () => {
 
         <StockKpis
           activos={stock.insumos.length}
-          bajoReorden={stock.conAlerta.length}
+          bajoReorden={stock.conAlerta.filter((i) => i.estatus === "DESABASTO").length}
+          porAgotarse={stock.conAlerta.filter((i) => i.estatus === "POR_AGOTARSE").length}
           movimientos={stock.movimientosMes}
           mes={mes}
         />

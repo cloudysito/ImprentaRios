@@ -96,14 +96,16 @@ public class ActividadService implements IActividadService {
 
     private record EtapaCronograma(String nombre, LocalDateTime inicio, LocalDateTime fin) {}
 
+    // Se planea hacia atrás desde la entrega. La imprenta trabaja de lunes a sábado,
+    // así que ninguna etapa de producción empieza ni termina en domingo y los domingos no cuentan como días
     private List<EtapaCronograma> calcularEtapas(LocalDateTime entrega) {
         LocalDate fechaFin = entrega.toLocalDate();
         List<EtapaCronograma> etapas = new ArrayList<>();
 
-        EtapaCronograma entregaEtapa = crearEtapa("Entrega", fechaFin, 1);
-        EtapaCronograma acabado = crearEtapa("Acabado", fechaFin.minusDays(1), 2);
-        EtapaCronograma impresion = crearEtapa("Impresión", acabado.inicio().toLocalDate().minusDays(1), 3);
-        EtapaCronograma diseno = crearEtapa("Diseño", impresion.inicio().toLocalDate().minusDays(1), 2);
+        EtapaCronograma entregaEtapa = new EtapaCronograma("Entrega", fechaFin.atTime(8, 0), fechaFin.atTime(17, 0));
+        EtapaCronograma acabado = crearEtapa("Acabado", diaHabilAnterior(fechaFin), 2);
+        EtapaCronograma impresion = crearEtapa("Impresión", diaHabilAnterior(acabado.inicio().toLocalDate()), 3);
+        EtapaCronograma diseno = crearEtapa("Diseño", diaHabilAnterior(impresion.inicio().toLocalDate()), 2);
 
         etapas.add(diseno);
         etapas.add(impresion);
@@ -112,12 +114,25 @@ public class ActividadService implements IActividadService {
         return etapas;
     }
 
+    // fechaFin ya es día hábil. Se cuentan "dias" días hábiles hacia atrás incluyendo fechaFin
     private EtapaCronograma crearEtapa(String nombre, LocalDate fechaFin, int dias) {
-        LocalDate inicio = fechaFin.minusDays(dias - 1);
+        LocalDate inicio = fechaFin;
+        for (int i = 1; i < dias; i++) {
+            inicio = diaHabilAnterior(inicio);
+        }
         return new EtapaCronograma(
                 nombre,
                 inicio.atTime(8, 0),
                 fechaFin.atTime(17, 0));
+    }
+
+    // El día anterior que no sea domingo
+    private LocalDate diaHabilAnterior(LocalDate fecha) {
+        LocalDate dia = fecha.minusDays(1);
+        while (dia.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
+            dia = dia.minusDays(1);
+        }
+        return dia;
     }
 
     @Override
@@ -179,6 +194,9 @@ public class ActividadService implements IActividadService {
             throw new NegocioException(CodigoError.PIEZAS_EXCEDEN_TOTAL);
         }
 
+        // Antes de guardar: si el pedido sigue esperando material, aquí se aparta o se avisa que falta
+        pedidoService.iniciarProduccion(actividad.getPedidoId(), UsuarioActual.empleadoId());
+
         actividad.setPiezasTerminadas(dto.piezasTerminadas());
         actividad.setMerma(dto.merma());
         actividad.setMotivoMerma(textoONull(dto.motivoMerma()));
@@ -187,7 +205,6 @@ public class ActividadService implements IActividadService {
 
         Actividad guardada = actividadRepository.save(actividad);
 
-        pedidoService.iniciarProduccion(actividad.getPedidoId(), UsuarioActual.empleadoId());
         pedido = pedidoService.obtenerDetalle(actividad.getPedidoId());   // actualiza el estado
 
         return aAsignacion(guardada, pedido);
@@ -202,13 +219,13 @@ public class ActividadService implements IActividadService {
         }
 
         PedidoDetalleDTO pedido = pedidoService.obtenerDetalle(actividad.getPedidoId());
+        pedidoService.iniciarProduccion(actividad.getPedidoId(), UsuarioActual.empleadoId());
 
         actividad.setPiezasTerminadas(pedido.piezas());
         actividad.setTerminada(true);
         actividad.setUltimoReporte(LocalDateTime.now());
         Actividad guardada = actividadRepository.save(actividad);
 
-        pedidoService.iniciarProduccion(actividad.getPedidoId(), UsuarioActual.empleadoId());
         pedido = pedidoService.obtenerDetalle(actividad.getPedidoId());   // actualiza el estado
 
         // Si ya terminaron todas las actividades del pedido, el pedido pasa a Terminado

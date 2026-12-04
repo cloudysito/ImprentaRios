@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import type {FormEvent} from "react";
 import {useNavigate, useParams} from "react-router-dom";
+import {Mail, Phone} from "lucide-react";
 import "../styles/CapturarPedido.css";
 import {useCatalogosPedido} from "../hooks/useCatalogosPedido";
 import {capturaService} from "../services/capturaService";
@@ -12,7 +13,16 @@ import {
     TINTAS,
     productoVacio,
 } from "../types/captura";
-import type {Cliente, ProductoForm} from "../types/captura";
+import type { Cliente, FaltanteMaterial, ProductoForm } from "../types/captura";
+
+// Dos iniciales para la tarjeta del cliente registrado (ej. "Papelería El Trébol" -> "PE")
+const inicialesDe = (nombre?: string) =>
+    (nombre ?? "")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((p) => p.charAt(0).toUpperCase())
+        .join("") || "?";
 
 const etiqueta = (v: string) =>
     v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, " ");
@@ -65,6 +75,8 @@ const CapturarPedido = () => {
     const [enviando, setEnviando] = useState(false);
     const [error, setError] = useState("");
     const [folio, setFolio] = useState("");
+    // Material que no alcanzó. El pedido se guarda igual, pero queda esperando material
+    const [faltantes, setFaltantes] = useState<FaltanteMaterial[]>([]);
 
     // Datos necesarios para editar un pedido.
     const [clienteId, setClienteId] = useState("");
@@ -282,11 +294,18 @@ const CapturarPedido = () => {
             if (id) {
                 await capturaService.actualizarCliente(clienteId, cliente);
 
-                await capturaService.actualizarPedido(id, {
+                const actualizado = await capturaService.actualizarPedido(id, {
                     ...datosPedido,
                     clienteId,
                     ...conservar,
                 });
+
+                // Con los cambios ya no alcanza el material: se avisa antes de salir
+                if (actualizado.faltantesMaterial && actualizado.faltantesMaterial.length > 0) {
+                    setFaltantes(actualizado.faltantesMaterial);
+                    setFolio(actualizado.folio || folioEdicion);
+                    return;
+                }
 
                 navigate("/pedidos");
                 return;
@@ -315,6 +334,7 @@ const CapturarPedido = () => {
                 clienteId: idCliente,
             });
 
+            setFaltantes(pedido.faltantesMaterial ?? []);
             setFolio(pedido.folio);
         } catch (err) {
             setError(
@@ -370,7 +390,7 @@ const CapturarPedido = () => {
 
                     {!editando && (
                         <div className="form-row">
-                            <div className="form-group">
+                            <div className="form-group cliente-existente-grupo">
                                 <label htmlFor="cliente-existente">
                                     Cliente registrado
                                 </label>
@@ -405,27 +425,30 @@ const CapturarPedido = () => {
                     )}
 
                     {!editando && clienteExistenteId ? (
-                        <div className="cliente-seleccionado">
-                            <strong>
-                                Nombre del cliente o razón social:
-                            </strong>
-                            <p></p>
-                            <label>
-                                {clienteSeleccionado?.nombre ?? "Cliente seleccionado"}
-                            </label>
-                            <p></p>
-                            <strong>
-                                Teléfono de contacto:
-                            </strong>
-                            <p></p>
-                            <span>{clienteSeleccionado?.telefono}</span>
-                            <p></p>
-                            <strong>
-                                Correo electrónico:
-                            </strong>
-                            <p></p>
-                            <p></p>
-                            <span> {clienteSeleccionado?.correo || "Sin correo registrado"} </span>
+                        <div className="cliente-seleccionado" aria-live="polite">
+                            <div className="cliente-seleccionado__avatar" aria-hidden="true">
+                                {inicialesDe(clienteSeleccionado?.nombre)}
+                            </div>
+                            <div className="cliente-seleccionado__datos">
+                                <span className="cliente-seleccionado__etiqueta">
+                                    Nombre o razón social
+                                </span>
+                                <strong className="cliente-seleccionado__nombre">
+                                    {clienteSeleccionado?.nombre ?? "Cliente seleccionado"}
+                                </strong>
+                                <ul className="cliente-seleccionado__contacto">
+                                    <li>
+                                        <Phone size={15} strokeWidth={1.75} aria-hidden="true" />
+                                        <span className="sr-only">Teléfono: </span>
+                                        {clienteSeleccionado?.telefono || "Sin teléfono registrado"}
+                                    </li>
+                                    <li>
+                                        <Mail size={15} strokeWidth={1.75} aria-hidden="true" />
+                                        <span className="sr-only">Correo: </span>
+                                        {clienteSeleccionado?.correo || "Sin correo registrado"}
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     ) : (
                         <>
@@ -846,14 +869,34 @@ const CapturarPedido = () => {
                             {folio || folioEdicion || "Se asigna al registrar"}
                         </h2>
 
-                        <span className={folio ? "badge" : "badge draft"}>
+                        <span className={folio ? (faltantes.length > 0 ? "badge badge--pendiente" : "badge") : "badge draft"}>
                             {folio
-                                ? "Pedido registrado"
+                                ? faltantes.length > 0
+                                    ? "Pendiente de material"
+                                    : "Pedido registrado"
                                 : editando
                                     ? "Editando pedido"
                                     : "Sin registrar"}
                         </span>
                     </div>
+
+                    {folio && faltantes.length > 0 && (
+                        <div className="aviso-material" role="alert">
+                            <strong>No hay material suficiente</strong>
+                            <p>
+                                El pedido se guardó como “Pendiente de material”. Pasará a Registrado
+                                en cuanto se registre la entrada de lo que falta en Inventario.
+                            </p>
+                            <ul>
+                                {faltantes.map((f) => (
+                                    <li key={f.insumoId}>
+                                        {f.insumo}: faltan {f.faltante.toLocaleString("es-MX")} {f.unidad ?? ""}
+                                        {" "}(hay {f.disponible.toLocaleString("es-MX")}, se necesitan {f.requerido.toLocaleString("es-MX")})
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
 
                     {errorCatalogos && (
                         <p className="error-text">{errorCatalogos}</p>

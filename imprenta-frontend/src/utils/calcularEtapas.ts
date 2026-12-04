@@ -29,20 +29,31 @@ const sumarDias = (f: Date, dias: number) => {
     return r;
 };
 
-// Se planea hacia atrás: la última etapa termina el día de entrega
+// El día anterior que no sea domingo (la imprenta trabaja de lunes a sábado)
+const diaHabilAnterior = (f: Date) => {
+    let dia = sumarDias(f, -1);
+    while (dia.getDay() === 0) dia = sumarDias(dia, -1);
+    return dia;
+};
+
+// Se planea hacia atrás: la entrega es el día acordado y las demás etapas
+// cuentan solo días hábiles, igual que el backend
 export function calcularEtapas(fechaEntrega: string): EtapaCalculada[] {
-    let fin = aFecha(fechaEntrega);
+    const entrega = aFecha(fechaEntrega);
     const etapas: EtapaCalculada[] = [];
+    let fin = entrega;
 
     for (let i = ETAPAS_BASE.length - 1; i >= 0; i--) {
         const { nombre, dias } = ETAPAS_BASE[i];
-        const inicio = sumarDias(fin, -(dias - 1));
+        if (i < ETAPAS_BASE.length - 1) fin = diaHabilAnterior(fin);
+        let inicio = fin;
+        for (let d = 1; d < dias; d++) inicio = diaHabilAnterior(inicio);
         etapas.unshift({
             nombre,
             fechaHoraInicio: aISO(inicio, HORA_INICIO),
             fechaHoraFin: aISO(fin, HORA_FIN),
         });
-        fin = sumarDias(inicio, -1);
+        fin = inicio;
     }
     return etapas;
 }

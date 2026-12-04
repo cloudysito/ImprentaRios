@@ -45,7 +45,7 @@ public record ArchivoDisenioRequestDTO(
         @Min(value = 1, message = "La versión debe ser mayor que cero")
         Integer version,
 
-        @NotNull(message = "El ID del pedido es obligatorio")
+        // Null en la primera versión de un diseño. En versiones nuevas trae el id del diseño original
         String grupoId
 ) {
         @AssertTrue(message = "La fecha de entrega no puede ser anterior a la de recepción")

@@ -32,4 +32,6 @@ public class Pedido {
     private List<String> archivosDisenioIds;
     private String archivoDisenioId;
     private List<CambioEstadoPedido> historialEstados;
+    // Lo que se descontó del inventario para este pedido. Vacío si sigue pendiente de material
+    private List<MaterialApartado> materialApartado;
 }

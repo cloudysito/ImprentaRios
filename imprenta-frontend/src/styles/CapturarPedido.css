@@ -539,3 +539,118 @@
 .capturar-pedido-container .archivo-fila select {
     flex: 1;
 }
+/* Aviso cuando el pedido queda esperando material */
+.capturar-pedido-container .badge.badge--pendiente {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+  background: #fbe7e3;
+  color: #a63d30;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.aviso-material {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid #e9b8ae;
+  border-radius: 10px;
+  background: #fdf3f1;
+  color: #6e2a20;
+  font-size: 0.9rem;
+}
+
+.aviso-material p {
+  margin: 6px 0 8px;
+}
+
+.aviso-material ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Selector de cliente registrado: usa todo el ancho para que no se corte el teléfono */
+.capturar-pedido-container .form-row .cliente-existente-grupo {
+  grid-column: 1 / -1;
+}
+
+/* Tarjeta del cliente registrado */
+.capturar-pedido-container .cliente-seleccionado {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 1.5rem;
+  padding: 16px 18px;
+  border: 1px solid #ece6dd;
+  border-radius: 12px;
+  background: #faf8f5;
+}
+
+.capturar-pedido-container .cliente-seleccionado__avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #f3e3d6;
+  color: #a84236;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.capturar-pedido-container .cliente-seleccionado__datos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.capturar-pedido-container .cliente-seleccionado__etiqueta {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a837a;
+}
+
+.capturar-pedido-container .cliente-seleccionado__nombre {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1c1916;
+  overflow-wrap: anywhere;
+}
+
+.capturar-pedido-container .cliente-seleccionado__contacto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: #4a453f;
+}
+
+.capturar-pedido-container .cliente-seleccionado__contacto li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.capturar-pedido-container .cliente-seleccionado__contacto svg {
+  flex-shrink: 0;
+  color: #a84236;
+}
+
+.capturar-pedido-container .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

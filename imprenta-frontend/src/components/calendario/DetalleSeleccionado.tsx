@@ -37,6 +37,7 @@ const DetalleSeleccionado = ({ detalle, cargando, error, onReintentar }: Detalle
                     <p className="cg-detalle__folio">{detalle.folio}</p>
                     <p className="cg-detalle__texto">
                         {detalle.producto} · {detalle.clienteNombre}
+                        <br />
                         Encargado: {detalle.asignadoA ?? "Sin asignar"}
                     </p>
                     <div

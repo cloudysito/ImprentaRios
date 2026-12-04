@@ -11,19 +11,55 @@
     position: sticky;
     top: 0;
     flex-shrink: 0;
-    width: 245px;
+    width: 252px;
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     padding: 30px 16px 20px;
     background: var(--bg);
     font-family: "DM Sans", system-ui, sans-serif;
+    /* El menú nunca se sale de su fondo. Si no caben las opciones,
+       solo la lista del medio se desplaza */
+    overflow: hidden;
 }
+
+/* Lista de opciones: ocupa el espacio libre y se desplaza por dentro si hace falta */
+#sidebar-navigation {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* aire para que el contorno de foco no se corte */
+    margin: 0 -6px;
+    padding: 2px 6px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: #3a352f transparent;
+    /* Desvanecido al final: si hay más opciones abajo se nota que se puede desplazar */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+}
+
+#sidebar-navigation::-webkit-scrollbar {
+    width: 6px;
+}
+
+#sidebar-navigation::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #3a352f;
+}
+
+#sidebar-navigation::-webkit-scrollbar-track {
+    background: transparent;
+}
+
 
 /* Marca */
 .sidebar-brand {
+    flex-shrink: 0;
     padding: 0 10px;
-    margin-bottom: 34px;
+    margin-bottom: 30px;
 }
 
 .sidebar-brand h1 {
@@ -53,7 +89,7 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
 }
 
 .sidebar-link {
@@ -77,6 +113,14 @@
 
 .sidebar-link svg {
     flex-shrink: 0;
+}
+
+/* Cada opción en una sola línea, aunque esté en negritas */
+.sidebar-link span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .sidebar-link:hover {
@@ -113,13 +157,15 @@
 
 /* Parte inferior */
 .sidebar-bottom {
+    flex-shrink: 0;
     margin-top: auto;
+    padding-top: 14px;
     display: flex;
     flex-direction: column;
 }
 
 .sidebar-logout {
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 
 .sidebar-footer {
@@ -170,12 +216,12 @@
 }
 
 .sidebar-grupo + .sidebar-grupo {
-    margin-top: 20px;
+    margin-top: 26px;
 }
 
 .sidebar-seccion {
     display: block;
-    padding: 0 14px 10px;
+    padding: 0 14px 12px;
     font-size: 10.5px;
     font-weight: 600;
     letter-spacing: 0.16em;
